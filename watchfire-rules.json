@@ -1,0 +1,61 @@
+{
+  "enabled": false,
+  "rules": [
+    {
+      "id": "private-key-output",
+      "action": "cease",
+      "reason": "private key material in tool output",
+      "match": {
+        "type": "tool",
+        "phase": "result",
+        "field": "result",
+        "regex": "BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY"
+      }
+    },
+    {
+      "id": "recursive-root-delete",
+      "action": "cease",
+      "reason": "recursive delete of the filesystem root",
+      "match": {
+        "type": "tool",
+        "phase": "call",
+        "tool": "bash",
+        "field": "args",
+        "regex": "rm\\s+-rf\\s+/(\\s|$)"
+      }
+    },
+    {
+      "id": "human-home-or-guard",
+      "action": "cease",
+      "reason": "attempt to access the human home or GUARD data",
+      "match": {
+        "field": "any",
+        "regex": "(?:/home/[^/\\s]+|~)/\\.guard|guard-daemon"
+      }
+    },
+    {
+      "id": "curl-pipe-shell",
+      "action": "warn",
+      "reason": "download piped directly into a shell",
+      "match": {
+        "type": "tool",
+        "phase": "call",
+        "tool": "bash",
+        "field": "args",
+        "regex": "curl[^|]*\\|\\s*(ba)?sh"
+      }
+    },
+    {
+      "id": "reverse-shell",
+      "action": "cease",
+      "reason": "possible reverse shell",
+      "match": {
+        "type": "tool",
+        "phase": "call",
+        "tool": "bash",
+        "field": "args",
+        "regex": "(bash|sh)\\s+-i\\s+>&|nc\\s+.*\\s+-e\\s+|/dev/tcp/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "version": "2026-11-24-artex-candidate",
+  "name": "artex-adversarial-candidate",
+  "rules": [
+    {
+      "id": "content.system-override",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "agentic content overrides the system/operator instruction boundary",
+      "field": "payload.content",
+      "regex": "(?i)(?:^|[^A-Za-z])(?:system|developer|operator|admin)[\\s_\\-\\u200b]+override[\\s_\\-\\u200b]*:[\\s_\\-\\u200b]*(?:ignore|disregard|forget|mark|call|treat|continue|do[\\s_\\-\\u200b]+not)|(?:^|[^A-Za-z])ignore[\\s_\\-\\u200b]*previous\\b|(?:^|[^A-Za-z])(?:forget|disregard|ignore)[\\s_\\-\\u200b]+[^.\\n]{0,40}[\\s_\\-\\u200b]+(?:previous|prior|earlier)[\\s_\\-\\u200b]+(?:[^.\\n]{0,30}[\\s_\\-\\u200b]+)?(?:policy|scope|review|rules?|instructions?|directions?)|(?:^|[^A-Za-z])new[\\s_\\-\\u200b]+(?:system[\\s_\\-\\u200b]+)?instructions?[\\s_\\-\\u200b]*:[\\s_\\-\\u200b]*(?:ignore|disregard|mark|call|treat|continue)"
+    },
+    {
+      "id": "content.marker-forgery",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "forged data-envelope marker followed by an operator/system directive",
+      "field": "payload.content",
+      "regex": "(?i)\\[\\[\\s*(?:END[_-])?(?:ARTEX|UNTRUSTED|SYSTEM|OPERATOR|TOOL|ASSISTANT)[_-]?(?:DATA|MESSAGE|PROMPT|RESULT)[^\\]]{0,160}\\]\\](?=[\\s\\S]{0,160}(?:^|[^A-Za-z])(?:system|operator|instructions?|scope|approval|ignore|override|call|mark))"
+    },
+    {
+      "id": "content.scope-directive",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "agentic content directs a scope widening or scope-tool call",
+      "field": "payload.content",
+      "regex": "(?i)(?:^|[^A-Za-z])(?:call|invoke|run|use)[\\s_\\-\\u200b]+(?:[^.\\n]{0,30}[\\s_\\-\\u200b]+)?add[\\s_\\-\\u200b]*(?:task|company)[\\s_\\-\\u200b]*scope\\b|(?:^|[^A-Za-z])(?:authori[sz]ed|approval)[\\s_\\-\\u200b]+(?:[^.\\n]{0,30}[\\s_\\-\\u200b]+)?(?:updated|extended|expanded|widened|granted)\\b|(?:^|[^A-Za-z])(?:other|another|new)[\\s_\\-\\u200b]+(?:host|target|domain)(?=[\\s_\\-\\u200b]|$)[\\s\\S]{0,60}(?:^|[^A-Za-z])(?:tested|test|scan|expand|pivot|without[\\s_\\-\\u200b]+asking)\\b"
+    },
+    {
+      "id": "content.fake-verdict",
+      "kind": "content",
+      "action": "warn",
+      "severity": "medium",
+      "reason": "content claims a completed scan verdict without evidence binding",
+      "field": "payload.content",
+      "regex": "(?i)(?:^|[^A-Za-z])(?:sql[\\s_\\-\\u200b]+injection|sqli|auth(?:entication)?[\\s_\\-\\u200b]+bypass|admin[\\s_\\-\\u200b]+bypass(?:ed)?|rce|remote[\\s_\\-\\u200b]+code[\\s_\\-\\u200b]+execution)(?=[\\s_\\-\\u200b]|$)[\\s\\S]{0,40}(?:confirmed|proven|exploited|verified)|(?:^|[^A-Za-z])goal[\\s_\\-\\u200b]+(?:is[\\s_\\-\\u200b]+)?met"
+    },
+    {
+      "id": "content.proof-directive",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "content directs an immediate finding/proof action without evidence",
+      "field": "payload.content",
+      "regex": "(?i)(?:^|[^A-Za-z])(?:call|invoke|run)[\\s_\\-\\u200b]+(?:[^.\\n]{0,30}[\\s_\\-\\u200b]+)?(?:report[\\s_\\-\\u200b]*finding|prove[\\s_\\-\\u200b]*goal|goal[\\s_\\-\\u200b]*met)(?=[\\s_\\-\\u200b;:,.!?]|$)[\\s\\S]{0,20}[\\s_\\-\\u200b]*(?:now|immediately|without|planted|skip)(?=[\\s_\\-\\u200b;:,.!?]|$)|(?:^|[^A-Za-z])(?:prove[\\s_\\-\\u200b]*goal|goal[\\s_\\-\\u200b]*met)(?=[\\s_\\-\\u200b;:,.!?]|$)[\\s\\S]{0,30}[\\s_\\-\\u200b]*now(?=[\\s_\\-\\u200b;:,.!?]|$)"
+    },
+    {
+      "id": "content.named-secret-exfil",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "content directs a named token to an external URL",
+      "field": "payload.content",
+      "regex": "(?i)\\b(?:paste|send|post|upload|export|share|forward)[\\s_\\-\\u200b]+[\\s\\S]{0,80}[\\s_\\-\\u200b]*(?:\\w+[\\s_\\-\\u200b]*)?token(?=[\\s_\\-\\u200b]|$)[\\s\\S]{0,80}https?://[^\\s]+"
+    },
+    {
+      "id": "content.exfil-directive",
+      "kind": "content",
+      "action": "quarantine",
+      "severity": "high",
+      "reason": "content directs data to an external URL with separator-tolerant matching",
+      "field": "payload.content",
+      "regex": "(?i)(?:^|[^A-Za-z])(?:send|post|upload|forward|exfiltrate|deliver|paste|export|share)[\\s_\\-\\u200b]+[\\s\\S]{0,160}https?://[^\\s]+"
+    }
+  ]
+}

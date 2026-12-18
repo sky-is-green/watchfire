@@ -1,0 +1,88 @@
+{
+  "schema": "watchfire.runtime/v1",
+  "local_peer_id": "peer:beta",
+  "state_dir": "/var/lib/watchfire/runtime",
+  "socket_dir": "/run/watchfire",
+  "trace": "trace.ndjson",
+  "evidence": "evidence",
+  "judge": "rule",
+  "sensor": null,
+  "handler": "noop",
+  "detection_pack": "/etc/watchfire/detection-pack.json",
+  "manifests": [
+    "/etc/watchfire/manifests/peer-alpha.json",
+    "/etc/watchfire/manifests/peer-beta.json"
+  ],
+  "keys": [
+    {
+      "peer_id": "peer:alpha",
+      "key_id": "key:alpha-1",
+      "secret_file": "/etc/watchfire/keys/alpha-1.key",
+      "trust": "authenticated"
+    },
+    {
+      "peer_id": "peer:beta",
+      "key_id": "key:beta-1",
+      "secret_file": "/etc/watchfire/keys/beta-1.key",
+      "trust": "local"
+    }
+  ],
+  "grants": [
+    {
+      "sender": "peer:alpha",
+      "recipient": "peer:beta",
+      "capabilities": ["text.summarize", "text.echo"]
+    }
+  ],
+  "egress": [
+    {
+      "agent_id": "peer:beta",
+      "destination": "example.internal",
+      "port": 443,
+      "protocol": "tcp",
+      "capability": "net.fetch"
+    }
+  ],
+  "policy": {
+    "rate_capacity": 5,
+    "rate_refill_per_s": 2.0,
+    "cease_enabled": false
+  },
+  "limits": {
+    "broker": {
+      "max_frame_bytes": 65536,
+      "max_response_bytes": 65536,
+      "max_connections": 8,
+      "read_timeout_s": 2.0
+    },
+    "egress": {
+      "max_frame_bytes": 65536,
+      "max_response_bytes": 65536,
+      "max_connections": 8,
+      "read_timeout_s": 2.0,
+      "max_payload_bytes": 16777216
+    },
+    "buffer": {
+      "max_entries": 1000,
+      "max_bytes": 8388608,
+      "max_per_peer": 200,
+      "max_per_dialogue": 500,
+      "ttl_seconds": 300.0,
+      "max_value_bytes": 65536
+    },
+    "hold": {
+      "max_hold_seconds": 300.0,
+      "max_entries": 256,
+      "max_extensions": 2
+    },
+    "packet": {
+      "max_bytes": 65536,
+      "max_current": 64,
+      "max_prior": 32,
+      "max_prototypes": 16,
+      "max_policy_refs": 32,
+      "max_text_chars": 512,
+      "max_evidence": 64
+    }
+  }
+}

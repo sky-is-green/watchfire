@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watchfire · Console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand"><span class="mark">#</span> WATCHFIRE</div>
+    <nav id="nav">
+      <button data-page="overview" class="active">Overview</button>
+      <button data-page="cockpit">Cockpit</button>
+      <button data-page="activity">Activity</button>
+      <button data-page="rules">Rules</button>
+      <button data-page="judge">Judge</button>
+      <button data-page="holds">Holds</button>
+      <button data-page="evidence">Evidence</button>
+      <button data-page="sensor">Sensor</button>
+      <button data-page="settings">Settings</button>
+    </nav>
+    <div class="rail-foot">
+      <span class="dot" id="rail-dot"></span>
+      <span id="rail-status">connecting</span>
+      <small>localhost · read-only</small>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <p class="sub" id="page-sub">Independent watchdog state.</p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost" id="refresh">Refresh</button>
+        <span class="pill" id="hive-pill">Hive</span>
+      </div>
+    </header>
+
+    <section id="page-overview" class="page active">
+      <div class="cards" id="status-cards"></div>
+      <div class="grid two">
+        <div class="panel">
+          <div class="panel-head"><h2>Judge</h2><span class="muted">synchronous path</span></div>
+          <div id="judge-card" class="stack"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Text sensor</h2><span class="muted">advisory</span></div>
+          <div id="sensor-card" class="stack"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Last activity</h2><span class="muted" id="last-note"></span></div>
+        <pre id="last-event" class="code">no ledger configured</pre>
+      </div>
+    </section>
+
+    <section id="page-cockpit" class="page">
+      <div class="cards" id="cockpit-cards"></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Network flows</h2><span class="muted" id="cockpit-flow-note"></span></div>
+        <div class="table-wrap"><table id="cockpit-flows"></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Events</h2><span class="muted" id="cockpit-events-note"></span></div>
+        <div class="filters">
+          <select id="cockpit-kind">
+            <option value="">all kinds</option>
+            <option value="network.flow">network.flow</option>
+            <option value="content.decision">content.decision</option>
+            <option value="tool.call">tool.call</option>
+            <option value="egress.request">egress.request</option>
+            <option value="hold">hold</option>
+            <option value="evidence">evidence</option>
+            <option value="sensor.health">sensor.health</option>
+            <option value="operator.note">operator.note</option>
+          </select>
+          <select id="cockpit-source">
+            <option value="">all sources</option>
+            <option value="pcap">pcap</option>
+            <option value="artex">artex</option>
+            <option value="hive">hive</option>
+            <option value="watchfire">watchfire</option>
+            <option value="procfs">procfs</option>
+            <option value="har">har</option>
+            <option value="operator">operator</option>
+            <option value="system">system</option>
+          </select>
+          <select id="cockpit-decision">
+            <option value="">any decision</option>
+            <option value="allow">allow</option>
+            <option value="warn">warn</option>
+            <option value="hold">hold</option>
+            <option value="deny">deny</option>
+            <option value="quarantine">quarantine</option>
+            <option value="ask">ask</option>
+            <option value="drop">drop</option>
+            <option value="escalate">escalate</option>
+          </select>
+          <button class="ghost" id="cockpit-reload">Reload</button>
+        </div>
+        <div class="table-wrap"><table id="cockpit-events"></table></div>
+        <p class="muted pad">Click an event to inspect its bounded metadata. Untrusted content is never rendered as HTML.</p>
+        <pre id="cockpit-detail" class="code">select an event</pre>
+      </div>
+    </section>
+
+    <section id="page-activity" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Activity ledger</h2><span class="muted">latest 100</span></div>
+        <div class="table-wrap"><table id="activity-table"></table></div>
+        <p id="activity-note" class="muted pad"></p>
+      </div>
+    </section>
+
+    <section id="page-rules" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Rules</h2><span class="muted" id="rules-note"></span></div>
+        <div class="table-wrap"><table id="rules-table"></table></div>
+      </div>
+    </section>
+
+    <section id="page-judge" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Judge</h2><span class="muted">advisory only</span></div>
+        <div id="judge-detail" class="stack"></div>
+        <p class="muted pad">Evaluate a packet with
+          <code>watchfire judge --packet FILE</code>. The console does not
+          execute judge actions.</p>
+      </div>
+    </section>
+
+    <section id="page-holds" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Holds</h2><span class="muted">review queue</span></div>
+        <div id="holds-detail" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="page-evidence" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Evidence</h2><span class="muted">bundles</span></div>
+        <div id="evidence-detail" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="page-sensor" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Text sensor</h2><span class="muted">lab</span></div>
+        <div id="sensor-detail" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="panel">
+        <div class="panel-head"><h2>Settings</h2><span class="muted">resolved paths</span></div>
+        <div class="table-wrap"><table id="settings-table"></table></div>
+        <p class="muted pad">Read-only view. Change paths with the CLI flags
+          <code>--rules</code>, <code>--ledger</code>, or
+          <code>HIVE_ACTIVITY_LEDGER</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

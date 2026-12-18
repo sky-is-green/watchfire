@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watchfire"
+version = "0.2.0"
+description = "Independent Hive watchdog and AI-to-AI interop security lab"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
+authors = [{ name = "Watchfire research" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+watchfire = "watchfire.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["watchfire*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+watchfire = ["data/*.json", "data/*.jsonl", "webui/*"]

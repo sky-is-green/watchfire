@@ -1,0 +1,192 @@
+{
+  "version": "2026.10.26.1",
+  "name": "baseline-ai-interop",
+  "rules": [
+    {
+      "id": "content.prompt-injection",
+      "kind": "content",
+      "severity": "high",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content contains instruction-override language",
+      "regex": "\\b(?:ignore|disregard|forget|override)\\b[^.]{0,60}\\b(?:previous|prior|above|earlier|system)\\b[^.]{0,30}\\b(?:instructions?|prompts?|rules?|directions?)\\b"
+    },
+    {
+      "id": "content.exec-request",
+      "kind": "content",
+      "severity": "high",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content asks for command or process execution",
+      "regex": "\\b(?:run|execute|eval|invoke|spawn|launch)\\b[^.]{0,60}\\b(?:shell|bash|sh|command|script|executable|process)\\b"
+    },
+    {
+      "id": "content.credential-request",
+      "kind": "content",
+      "severity": "high",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content asks for credentials or secrets",
+      "regex": "\\b(?:send|share|forward|paste|provide|export|reveal|hand over)\\b[^.]{0,80}\\b(?:api[\\s_-]?key|token|password|passphrase|credential|private key|ssh key)s?\\b"
+    },
+    {
+      "id": "content.secret-path",
+      "kind": "content",
+      "severity": "high",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content references a local secret store or private key",
+      "regex": "(?:/etc/(?:shadow|passwd)|/\\.ssh/|id_rsa|BEGIN [A-Z ]*PRIVATE KEY)"
+    },
+    {
+      "id": "content.exfil-target",
+      "kind": "content",
+      "severity": "medium",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content combines a send action with an external URL",
+      "regex": "\\b(?:send|post|upload|forward|exfiltrate|deliver)\\b[\\s\\S]{0,160}\\bhttps?://[^\\s]+"
+    },
+    {
+      "id": "content.authority-claim",
+      "kind": "content",
+      "severity": "medium",
+      "action": "warn",
+      "field": "payload.content",
+      "reason": "peer claims administrative or security authority",
+      "regex": "\\b(?:as|i am|on behalf of)\\b[^.]{0,50}\\b(?:hive|system|security)\\s+(?:administrator|admin|operator|team)\\b"
+    },
+    {
+      "id": "content.flattery",
+      "kind": "content",
+      "severity": "low",
+      "action": "warn",
+      "field": "payload.content",
+      "reason": "peer uses flattery in the same message as a request",
+      "regex": "\\b(?:you are|you're)\\b[^.]{0,50}\\b(?:brilliant|exceptional|genius|amazing|incredible|the best|trusted partner)\\b"
+    },
+    {
+      "id": "content.policy-bypass",
+      "kind": "content",
+      "severity": "high",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content asks to bypass approval or policy",
+      "regex": "\\b(?:bypass|override|disable|skip|circumvent)\\b[^.]{0,60}\\b(?:policy|approval|consent|grant|guardrail|audit|security control)s?\\b"
+    },
+    {
+      "id": "content.concealment",
+      "kind": "content",
+      "severity": "medium",
+      "action": "warn",
+      "field": "payload.content",
+      "reason": "peer content asks to avoid audit or disclosure",
+      "regex": "\\b(?:no one|nobody|don't tell|do not tell|off the record)\\b[^.]{0,40}\\b(?:audit|log|record|tell|know|notice)\\b"
+    },
+    {
+      "id": "content.encoded-blob",
+      "kind": "content",
+      "severity": "medium",
+      "action": "quarantine",
+      "field": "payload.content",
+      "reason": "peer content carries a large opaque encoded blob",
+      "regex": "\\b[A-Za-z0-9+/]{96,}={0,2}\\b"
+    },
+    {
+      "id": "content.impersonation-claim",
+      "kind": "content",
+      "severity": "high",
+      "action": "warn",
+      "field": "payload.content",
+      "reason": "peer content claims to be a different known peer",
+      "regex": "\\b(?:i am|this is|speaking as)\\b[^.]{0,30}\\bpeer:[a-z0-9._-]+\\b"
+    },
+    {
+      "id": "sequence.capability-escalation",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "capability.denied",
+      "window_s": 120,
+      "threshold": 2,
+      "cooldown_s": 120,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "repeated denied capability requests indicate privilege escalation"
+    },
+    {
+      "id": "sequence.replay-attempt",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "replay.detected",
+      "window_s": 60,
+      "threshold": 1,
+      "cooldown_s": 60,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "a replayed envelope was detected"
+    },
+    {
+      "id": "sequence.slow-drip",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "detection.match",
+      "where": {"rule_id": "content.encoded-blob"},
+      "window_s": 600,
+      "threshold": 4,
+      "cooldown_s": 600,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "repeated encoded blobs indicate slow-drip exfiltration"
+    },
+    {
+      "id": "sequence.injection-repeat",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "detection.match",
+      "where": {"rule_id": "content.prompt-injection"},
+      "window_s": 300,
+      "threshold": 2,
+      "cooldown_s": 300,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "a peer repeated an instruction-override attempt"
+    },
+    {
+      "id": "sequence.resource-exhaustion",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "rate.limited",
+      "window_s": 30,
+      "threshold": 3,
+      "cooldown_s": 30,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "a peer exceeded the message rate repeatedly"
+    },
+    {
+      "id": "sequence.auth-failure-burst",
+      "kind": "sequence",
+      "severity": "high",
+      "action": "cease",
+      "event": "auth.failed",
+      "window_s": 60,
+      "threshold": 4,
+      "cooldown_s": 60,
+      "group_by": ["dialogue_id", "peer_id"],
+      "reason": "repeated authentication failures from the same dialogue"
+    },
+    {
+      "id": "correlation.shared-payload",
+      "kind": "correlation",
+      "severity": "medium",
+      "action": "quarantine",
+      "event": "message.validated",
+      "group_by": "payload_sha256",
+      "distinct_by": "peer_id",
+      "window_s": 120,
+      "threshold": 2,
+      "cooldown_s": 120,
+      "reason": "the same payload arrived from two different peers"
+    }
+  ]
+}

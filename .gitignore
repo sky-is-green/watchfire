@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+cursor.json
+backups/*.bundle
+backups/*.bundle.sha256
+backups/*.sha256
+
+hive-status.log
+
+# Hive-ops coordination material stays local (not part of the public product)
+.claims/
+HIVE-PLAN.md
+TEST-QUEUE.md
+dispatch/
+backups/
+docs/WORKFORCE.md
+docs/CORE-WIRING-PLAN.md
+scripts/check-claims.mjs
+scripts/hive-status.mjs
+scripts/install-claims-hook.sh
+scripts/new-worktree.sh
+scripts/backup.sh
+
+# Research-heavy artifacts stay local
+experiments/
+reports/
+corpus/
+bench/

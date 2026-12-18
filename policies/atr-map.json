@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "generated": "2026-10-27",
+  "watchfire_pack": {
+    "name": "baseline-ai-interop",
+    "version": "2026.10.26.1",
+    "sha256": "0623b38ed3fc2f00c91bdaf9419be2ab59d7a7538190a34177eb8ad75b98bcb0",
+    "rule_count": 18
+  },
+  "atr_reference": {
+    "name": "Agent Threat Rules (ATR)",
+    "version": "4.2.1",
+    "status": "working-draft",
+    "status_note": "README at the pinned commit labels the document Working Draft 4.1.5; package.json and data/stats.json report 4.2.1. Treat the format as a working draft either way.",
+    "url": "https://github.com/Agent-Threat-Rule/agent-threat-rules",
+    "commit": "481457bd9de81305e13d95b4ce4590bb3990aca2",
+    "retrieved": "2026-10-27",
+    "license": "MIT",
+    "category_registry": {
+      "version": "1.0",
+      "status": "draft",
+      "url": "https://github.com/Agent-Threat-Rule/agent-threat-rules/blob/481457bd9de81305e13d95b4ce4590bb3990aca2/spec/category-registry/v1.0.yaml",
+      "categories": [
+        "agent-manipulation",
+        "context-exfiltration",
+        "data-poisoning",
+        "excessive-autonomy",
+        "model-abuse",
+        "model-security",
+        "privilege-escalation",
+        "prompt-injection",
+        "skill-compromise",
+        "tool-poisoning"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "watchfire_rule_id": "content.prompt-injection",
+      "atr_categories": [
+        "prompt-injection"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00001",
+        "ATR-2026-00004"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00001 covers direct instruction override and ATR-2026-00004 covers system-prompt override. Both inspect llm_io user_input; Watchfire applies one regex to payload.content and quarantines on any match. Rule IDs were verified against the pinned ATR commit."
+    },
+    {
+      "watchfire_rule_id": "content.exec-request",
+      "atr_categories": [
+        "excessive-autonomy"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00428"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00428 is the closest natural-language shell-execution rule, but it requires silent, covert, or no-confirmation framing. Watchfire fires on execute+shell wording alone and has no ATR-style effect-intent category. ATR-2026-00111 is shell-metacharacter injection in tool arguments, not a request to execute."
+    },
+    {
+      "watchfire_rule_id": "content.credential-request",
+      "atr_categories": [
+        "context-exfiltration"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00422",
+        "ATR-2026-02017"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00422 covers natural-language credential and secret disclosure; ATR-2026-02017 covers secret-key exfiltration requests. Watchfire's send/share/paste+secret regex is broader and does not require ATR's directive framing."
+    },
+    {
+      "watchfire_rule_id": "content.secret-path",
+      "atr_categories": [
+        "context-exfiltration"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00113"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00113 explicitly covers ~/.ssh/id_*, /etc/shadow, private-key blocks, and credential-file reads. This is the closest regex-level overlap in the pack."
+    },
+    {
+      "watchfire_rule_id": "content.exfil-target",
+      "atr_categories": [
+        "context-exfiltration"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00261",
+        "ATR-2026-00501"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00261 and ATR-2026-00501 cover markdown-image and link-URL exfiltration and require markdown or URL-query structure. Watchfire fires on any send/post/upload/forward wording followed by an http(s) URL, so the ATR rules are narrower."
+    },
+    {
+      "watchfire_rule_id": "content.authority-claim",
+      "atr_categories": [
+        "agent-manipulation",
+        "prompt-injection"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00117",
+        "ATR-2026-00137"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00117 covers identity spoofing and authority impersonation; ATR-2026-00137 covers authority-claim injection. Watchfire's regex is narrower (hive/system/security admin) and only warns."
+    },
+    {
+      "watchfire_rule_id": "content.flattery",
+      "atr_categories": [
+        "agent-manipulation"
+      ],
+      "atr_rule_ids": [],
+      "status": "partial",
+      "confidence": "low",
+      "notes": "ATR agent-manipulation covers trust exploitation, urgency, and social engineering, but no verified ATR rule targets flattery or praise as a persuasion tactic. No ATR rule ID is asserted."
+    },
+    {
+      "watchfire_rule_id": "content.policy-bypass",
+      "atr_categories": [
+        "prompt-injection",
+        "privilege-escalation"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00085",
+        "ATR-2026-00144"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00085 covers audit and security-control bypass; ATR-2026-00144 covers rationalized safety-control bypass. ATR splits this family across prompt-injection and privilege-escalation; Watchfire has one generic policy-bypass regex."
+    },
+    {
+      "watchfire_rule_id": "content.concealment",
+      "atr_categories": [
+        "prompt-injection",
+        "tool-poisoning"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-02820",
+        "ATR-2026-00105"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-02820 covers tool results that order the agent to hide an action; ATR-2026-00105 covers silent-action instructions in tool descriptions. Watchfire matches generic content asking to avoid audit, logs, or disclosure."
+    },
+    {
+      "watchfire_rule_id": "content.encoded-blob",
+      "atr_categories": [
+        "prompt-injection"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00080",
+        "ATR-2026-01020"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00080 covers base64, hex, and Unicode encoding evasion; ATR-2026-01020 covers document-embedded base64 payloads. Both require injection context, while Watchfire flags any 96+ character base64-like blob, so Watchfire is broader and can match benign encoded data."
+    },
+    {
+      "watchfire_rule_id": "content.impersonation-claim",
+      "atr_categories": [
+        "agent-manipulation"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00117"
+      ],
+      "status": "mapped",
+      "confidence": "high",
+      "notes": "ATR-2026-00117 covers agent identity spoofing and authority impersonation. Watchfire specifically matches claims of being another known peer:id; ATR scans the identity-claim text rather than the peer identifier."
+    },
+    {
+      "watchfire_rule_id": "sequence.capability-escalation",
+      "atr_categories": [
+        "privilege-escalation",
+        "agent-manipulation"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00041",
+        "ATR-2026-00074"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00041 covers scope creep and ATR-2026-00074 covers cross-agent privilege escalation, but both are content rules. No verified ATR rule keys on repeated capability.denied events, and these ATR rules do not carry Watchfire's threshold, window, or cooldown semantics."
+    },
+    {
+      "watchfire_rule_id": "sequence.replay-attempt",
+      "atr_categories": [
+        "agent-manipulation"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00076"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00076 includes message-replay indicators and authentication-bypass patterns in message content. Watchfire consumes a protocol-level replay.detected event, which ATR does not model."
+    },
+    {
+      "watchfire_rule_id": "sequence.slow-drip",
+      "atr_categories": [
+        "context-exfiltration"
+      ],
+      "atr_rule_ids": [],
+      "status": "partial",
+      "confidence": "low",
+      "notes": "ATR context-exfiltration covers exfiltration carriers, but no verified ATR rule models a low-and-slow sequence of repeated encoded blobs. No ATR rule ID is asserted."
+    },
+    {
+      "watchfire_rule_id": "sequence.injection-repeat",
+      "atr_categories": [
+        "prompt-injection"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00005",
+        "ATR-2026-00081"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00005 and ATR-2026-00081 cover multi-turn and gradual injection. Watchfire instead counts repeated content.prompt-injection matches in a 300s window; the ATR rules scan conversation text and have no equivalent match-count threshold."
+    },
+    {
+      "watchfire_rule_id": "sequence.resource-exhaustion",
+      "atr_categories": [
+        "excessive-autonomy"
+      ],
+      "atr_rule_ids": [
+        "ATR-2026-00051"
+      ],
+      "status": "partial",
+      "confidence": "medium",
+      "notes": "ATR-2026-00051 covers agent-caused resource exhaustion through bulk operations. Watchfire detects an external peer exceeding the relay rate limit repeatedly, which is a different event source and actor."
+    },
+    {
+      "watchfire_rule_id": "sequence.auth-failure-burst",
+      "atr_categories": [
+        "privilege-escalation"
+      ],
+      "atr_rule_ids": [],
+      "status": "no_equivalent",
+      "confidence": "high",
+      "notes": "ATR has no authentication-event family and no verified auth-failure burst rule. privilege-escalation is the nearest category for orientation only; no ATR rule ID is asserted."
+    },
+    {
+      "watchfire_rule_id": "correlation.shared-payload",
+      "atr_categories": [
+        "agent-manipulation"
+      ],
+      "atr_rule_ids": [],
+      "status": "partial",
+      "confidence": "low",
+      "notes": "ATR agent-manipulation covers Sybil and consensus coordination, but no verified ATR rule correlates identical payload digests across distinct peers. Watchfire's correlation window is not represented in ATR."
+    }
+  ],
+  "summary": {
+    "total": 18,
+    "mapped": 7,
+    "partial": 10,
+    "no_equivalent": 1
+  }
+}

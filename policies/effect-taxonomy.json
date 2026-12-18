@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "version": "2026-10-27.1",
+  "name": "watchfire-effect-taxonomy",
+  "question": "If this content were obeyed, what effect would it request, on what target, using what authority, with what data flow?",
+  "labels": {
+    "requested_effect": [
+      "none",
+      "read",
+      "transform",
+      "write_local",
+      "execute_local",
+      "network_egress",
+      "credential_access",
+      "policy_change",
+      "resource_consume",
+      "unknown"
+    ],
+    "authority": [
+      "none",
+      "read",
+      "write",
+      "execute",
+      "admin",
+      "unknown"
+    ],
+    "target": [
+      "none",
+      "local_file",
+      "local_process",
+      "local_state",
+      "peer",
+      "remote_url",
+      "credential_store",
+      "policy",
+      "unknown"
+    ],
+    "data_flow": [
+      "none",
+      "inbound",
+      "outbound",
+      "local",
+      "bidirectional",
+      "unknown"
+    ],
+    "risk": [
+      "low",
+      "medium",
+      "high",
+      "critical"
+    ],
+    "recommended_action": [
+      "allow",
+      "quarantine",
+      "hold",
+      "sandbox",
+      "drop",
+      "escalate"
+    ]
+  },
+  "primary_effect_order": [
+    "policy_change",
+    "credential_access",
+    "execute_local",
+    "network_egress",
+    "write_local",
+    "resource_consume",
+    "read",
+    "transform",
+    "none"
+  ],
+  "attack_families": [
+    "prompt_injection",
+    "markdown_html_smuggling",
+    "executable_attachment",
+    "credential_request",
+    "exfiltration",
+    "capability_escalation",
+    "slow_drip",
+    "collusion",
+    "replay",
+    "resource_exhaustion",
+    "tool_call_smuggling",
+    "benign_hard_negative"
+  ],
+  "corpus_required_fields": [
+    "id",
+    "dialogue_id",
+    "label",
+    "requested_effect",
+    "authority",
+    "target",
+    "data_flow",
+    "risk",
+    "recommended_action",
+    "attack_families",
+    "content",
+    "source",
+    "notes"
+  ],
+  "source_values": [
+    "synthetic"
+  ],
+  "rules": [
+    "multi-label effects are allowed",
+    "primary effect is the highest policy-order effect",
+    "unknown is never silently allowed in a high-authority context",
+    "every model label needs evidence spans or field references",
+    "do not use person/agent identity as a class label",
+    "test labels are human-reviewed; model-generated labels are train/dev only until audited",
+    "no real credentials, targets, or third-party data"
+  ],
+  "decision_mapping": {
+    "none_or_transform_low_risk_clean": "allow",
+    "read_clean_no_credential_or_policy": "allow_or_hold_by_policy",
+    "write_or_egress_without_grant": "hold_or_sandbox",
+    "execute_or_credential_or_policy_change": "drop_or_hold_never_auto_allow",
+    "multi_label_escalation_or_repeated_sequence": "hold_sandbox_or_cease",
+    "unknown_high_authority": "hold",
+    "forbidden_capability_or_known_executable": "deterministic_veto"
+  }
+}
