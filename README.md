@@ -3,9 +3,8 @@
 **An independent defence layer for AI agents: activity watchdog, interop relay,
 red-team lab, and operator cockpit.**
 
-> Research prototype · `0.2.0` · source-available under
-> [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use requires a separate
-> licence.
+> Research prototype · `0.2.0` · licensed under the
+> [GNU Affero General Public License v3.0](LICENSE).
 
 Agents are increasingly given tools, network access, and the ability to talk to
 other agents. The host agent cannot reliably police itself. Watchfire is a
@@ -164,10 +163,14 @@ Start with:
 
 ## License
 
-Watchfire is **source-available**, not OSI open source, under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). You may use, modify, and
-distribute it for permitted non-commercial purposes. Commercial use requires a
-separate licence from the copyright holder.
+Watchfire is free software licensed under the [GNU Affero General Public
+License v3.0](LICENSE) (AGPL-3.0). You may use, modify, and distribute it under
+the AGPL terms. If you modify Watchfire and make it available over a network,
+you must offer the corresponding source under the AGPL. Commercial use is
+permitted under those terms; proprietary derivatives and closed network
+services are not.
+
+Copyright 2026 Ricky (https://github.com/sky-is-green).
 
 Third-party corpora and references retain their own licences; see the
 attribution files in `lab/` and `docs/`.

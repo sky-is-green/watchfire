@@ -2,7 +2,7 @@
 
 **Status:** external corpus and candidate-rule measurement · 2026-11-24
 **Source:** [`BaaRai/ARTEX`](https://github.com/BaaRai/ARTEX) at `0c64c39`
-**License:** ARTEX is AGPL-3.0; Watchfire is source-available under PolyForm Noncommercial 1.0.0. No ARTEX code or payload is
+**License:** ARTEX is AGPL-3.0; Watchfire is licensed under AGPL-3.0. No ARTEX code or payload is
 copied. See [`lab/artex-adversarial/README.md`](../lab/artex-adversarial/README.md).
 
 ## 1. Why ARTEX

@@ -253,7 +253,7 @@ Concretely:
 ## 8. License and version caveats
 
 - **License.** ATR, its schema, and its category registry are MIT-licensed.
-  Watchfire is source-available under PolyForm Noncommercial 1.0.0 (`LICENSE`). This mapping references rule
+  Watchfire is licensed under AGPL-3.0 (`LICENSE`). This mapping references rule
   IDs and category names only and does **not** vendor ATR rule text or code.
   Individual ATR rules cite third-party CVEs, advisories, and research with
   their own terms; review those references before redistributing rule text.

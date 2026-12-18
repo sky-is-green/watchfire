@@ -201,8 +201,8 @@ Do not build:
 - Capture tools run in a dedicated lab namespace/user, never as a general root
   runner.
 - No arbitrary command execution from peer content.
-- ARTEX remains AGPL-3.0; Watchfire is source-available under PolyForm
-  Noncommercial 1.0.0. No ARTEX code is copied into Watchfire.
+- ARTEX and Watchfire are both AGPL-3.0. No ARTEX code is copied into
+  Watchfire.
 
 ## 9. Recommendation
 

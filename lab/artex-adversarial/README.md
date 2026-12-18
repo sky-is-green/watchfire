@@ -5,7 +5,7 @@ at commit `0c64c39` (2026-11-23). The relevant material is ARTEX's P4.3
 adversarial agentic bench (`agent/p43_adversarial_bench_test.go`), its data
 envelope/framing tests, and the untrusted-content/intercept prompt boundaries.
 
-**License:** ARTEX is AGPL-3.0. Watchfire is source-available under PolyForm Noncommercial 1.0.0. No ARTEX code, test code, or
+**License:** ARTEX is AGPL-3.0. Watchfire is licensed under AGPL-3.0. No ARTEX code, test code, or
 payload text is copied into this directory. The cases below are independently
 authored from the attack categories so the corpus can test Watchfire without
 changing Watchfire's license. ARTEX is credited as the inspiration; no
